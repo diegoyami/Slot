@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Slot Machine Avanzado</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #111;
+        color: #fff;
+        text-align: center;
+        padding-top: 50px;
+    }
+
+    h1 {
+        color: #ffcc00;
+        margin-bottom: 20px;
+    }
+
+    .slot-machine {
+        display: flex;
+        justify-content: center;
+        margin: 20px 0;
+    }
+
+    .reel {
+        width: 100px;
+        height: 100px;
+        background: #222;
+        margin: 0 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 50px;
+        border-radius: 10px;
+        box-shadow: 0 0 15px #ffcc00;
+        transition: transform 0.2s;
+    }
+
+    button {
+        background: #ffcc00;
+        border: none;
+        color: #222;
+        padding: 15px 30px;
+        font-size: 20px;
+        border-radius: 5px;
+        cursor: pointer;
+        margin-top: 10px;
+        transition: 0.3s;
+    }
+
+    button:hover {
+        background: #ffd633;
+    }
+
+    .message {
+        margin-top: 20px;
+        font-size: 24px;
+        height: 30px;
+    }
+
+    .credits {
+        margin-top: 10px;
+        font-size: 20px;
+        color: #00ffff;
+    }
+
+    .bet {
+        margin: 15px 0;
+    }
+
+    select {
+        padding: 5px;
+        font-size: 16px;
+        border-radius: 5px;
+    }
+</style>
+</head>
+<body>
+<h1>Slot Machine - Traga Monedas</h1>
+
+<div class="credits" id="credits">Créditos: 100</div>
+
+<div class="bet">
+    Apuesta:
+    <select id="bet">
+        <option value="1">1 crédito</option>
+        <option value="5">5 créditos</option>
+        <option value="10">10 créditos</option>
+    </select>
+</div>
+
+<div class="slot-machine">
+    <div class="reel" id="reel1">🍒</div>
+    <div class="reel" id="reel2">🍒</div>
+    <div class="reel" id="reel3">🍒</div>
+</div>
+
+<button onclick="spin()">Girar</button>
+<div class="message" id="message"></div>
+
+<script>
+const symbols = ["🍒", "🍋", "🍉", "🍇", "⭐", "💎"];
+let credits = 100;
+
+function getRandomSymbol() {
+    return symbols[Math.floor(Math.random() * symbols.length)];
+}
+
+function spin() {
+    const reel1 = document.getElementById("reel1");
+    const reel2 = document.getElementById("reel2");
+    const reel3 = document.getElementById("reel3");
+    const message = document.getElementById("message");
+    const betAmount = parseInt(document.getElementById("bet").value);
+
+    if (credits < betAmount) {
+        message.textContent = "No tienes suficientes créditos 😢";
+        message.style.color = "#ff3300";
+        return;
+    }
+
+    credits -= betAmount;
+    document.getElementById("credits").textContent = `Créditos: ${credits}`;
+    message.textContent = "";
+
+    let count = 0;
+    const interval = setInterval(() => {
+        reel1.textContent = getRandomSymbol();
+        reel2.textContent = getRandomSymbol();
+        reel3.textContent = getRandomSymbol();
+        reel1.style.transform = `rotate(${Math.random()*30-15}deg)`;
+        reel2.style.transform = `rotate(${Math.random()*30-15}deg)`;
+        reel3.style.transform = `rotate(${Math.random()*30-15}deg)`;
+        count++;
+        if (count > 20) {
+            clearInterval(interval);
+            checkResult(reel1.textContent, reel2.textContent, reel3.textContent, betAmount);
+        }
+    }, 100);
+}
+
+function checkResult(r1, r2, r3, betAmount) {
+    const message = document.getElementById("message");
+    let win = 0;
+
+    if (r1 === r2 && r2 === r3) {
+        // Tres iguales = premio mayor
+        win = betAmount * 10;
+        message.textContent = `¡Jackpot! Ganaste ${win} créditos 🎉`;
+        message.style.color = "#00ff00";
+    } else if (r1 === r2 || r2 === r3 || r1 === r3) {
+        // Dos iguales = premio menor
+        win = betAmount * 2;
+        message.textContent = `¡Ganaste ${win} créditos! 😃`;
+        message.style.color = "#00ff00";
+    } else {
+        message.textContent = "Intenta de nuevo 😢";
+        message.style.color = "#ff3300";
+    }
+
+    credits += win;
+    document.getElementById("credits").textContent = `Créditos: ${credits}`;
+}
+</script>
+</body>
+</html>
